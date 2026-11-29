@@ -48,11 +48,14 @@ const ids = text => [...text.matchAll(/id: '([^']+)'/g)].map(m=>m[1]);
 assert.deepEqual(ids(tour),['passportInfo','arrivalSeal'],
   'Foreign Tour must request only passport information and arrival-seal documents');
 assert.deepEqual(ids(gift),['donorPassport','donorArrivalSeal'],
-  'Gift must request only donor passport information and arrival-seal documents');
-assert.deepEqual(ids(airmail),['courierBill','commercialInvoice'],
+  'Gift must offer donor passport information and arrival-seal documents');
+assert.deepEqual(ids(airmail),['commercialInvoice','courierBill'],
   'Air Mail document checklist is approved and must not change');
-assert(edge.includes("['donorPassport','donorArrivalSeal'].some(type=>!selected.includes(type))"),
-  'Edge function must accept the two-document Gift submission');
+assert(gift.includes("label: 'Passport Info Page (Donor)', required: true") && gift.includes("label: 'Passport Arrival Date Seal (Donor)', required: false"), 'Only donor passport is mandatory for Gift');
+assert(edge.includes("(reason==='gift'&&!selected.includes('donorPassport'))"), 'Edge requires donor passport only');
+const newSql=read('supabase/migrations/20261129104700_neir_optional_donor_arrival_seal.sql');
+assert(newSql.includes("p_reason='gift' AND NOT p_documents ? 'donorPassport'"), 'SQL requires donor passport only');
+assert(newSql.includes("ARRAY['passportInfo','arrivalSeal']"), 'Foreign Tour SQL validation preserved');
 assert(edge.includes("['passportInfo','arrivalSeal'].some(type=>!selected.includes(type))"),
   'Edge function must accept the two-document Foreign Tour submission');
 assert(edge.includes("gift:['donorPassport','donorArrivalSeal','imeiBox','giftDeed']"),

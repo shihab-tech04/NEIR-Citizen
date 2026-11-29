@@ -21,3 +21,10 @@ assert(!mobile.test('0171122334a'), 'Mobile must be numeric');
 assert(arrival.test('2026-10-09'), 'Valid ISO arrival date must reach document validation');
 assert(!arrival.test('20261009'), 'Arrival date must retain YYYY-MM-DD separators');
 console.log('PASS: real Special Registration handler accepts valid mobile and arrival date syntax');
+
+// The deployed Edge implementation uses the same document identifiers; legacy uploads remain allowed.
+assert(source.includes("(reason==='gift'&&!selected.includes('donorPassport'))"));
+assert(source.includes("gift:['donorPassport','donorArrivalSeal','imeiBox','giftDeed']"));
+assert(source.includes("(reason==='airmail'&&!selected.includes('commercialInvoice'))"));
+assert(source.includes("(reason==='foreign-tour'&&['passportInfo','arrivalSeal'].some(type=>!selected.includes(type)))"));
+console.log('PASS: required document rules preserve airmail and foreign-tour; gift seal optional');

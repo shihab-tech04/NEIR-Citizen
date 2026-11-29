@@ -68,11 +68,11 @@ const samples: Record<string, Sample> = {
     note: 'Use the itemized list describing what was inside the parcel.',
   },
   commercialInvoice: {
-    category: 'invoice', heading: 'Example commercial invoice', reference: 'INVOICE-SAMPLE',
+    category: 'invoice', heading: 'Example online purchase document', reference: 'INVOICE-SAMPLE',
     fields: [['Seller', 'EXAMPLE SELLER'], ['Buyer', 'EXAMPLE BUYER'],
       ['Invoice no.', 'SAMPLE-INV-001'], ['Date', 'DD MMM YYYY']],
     rows: [['1', 'Example mobile handset', 'SAMPLE VALUE']],
-    note: 'The invoice should identify the seller and the handset supplied.',
+    note: 'The order confirmation or purchase invoice should identify the seller and handset.',
   },
 
 };
