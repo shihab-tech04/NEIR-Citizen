@@ -225,15 +225,18 @@ try{
 
   await desktop.locator('.neir-language-select select').selectOption('bn');
   await registrationCard.getByRole('button',{name:'বিশেষ নিবন্ধনের আবেদন',exact:true}).click();
-  await visible(wizard,'Bengali acquisition modal');
-  assert.equal((await wizard.locator('.neir-v7-reason-fieldset legend').innerText()).trim().replace(/\s*\*$/,''),'ডিভাইসটি কীভাবে পেয়েছেন?');
-  assert.deepEqual(await wizard.locator('input[name="application-reason"]').evaluateAll(nodes=>nodes.map(n=>[n.value,n.getAttribute('aria-label')])),[
+  const bnWizard=desktop.getByRole('dialog',{name:'বিশেষ নিবন্ধন',exact:true});
+  await visible(bnWizard,'Bengali acquisition modal');
+  assert.equal((await bnWizard.locator('.neir-v7-reason-fieldset legend').innerText()).trim().replace(/\s*\*$/,''),'ডিভাইসটি কীভাবে পেয়েছেন?');
+  assert.deepEqual(await bnWizard.locator('input[name="application-reason"]').evaluateAll(nodes=>nodes.map(n=>[n.value,n.getAttribute('aria-label')])),[
     ['airmail','ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি'],['gift','পরিবার বা বন্ধুদের কাছ থেকে উপহার পেয়েছি'],['foreign-tour','বিদেশ ভ্রমণের সময় কিনেছি']]);
-  await wizard.locator('#neir-v7-imei').fill('23456789012345');
-  await wizard.getByRole('radio',{name:'ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি'}).check();
-  assert(await wizard.locator('input[value="airmail"]').isChecked());
+  await bnWizard.locator('#neir-v7-imei').fill('23456789012345');
+  await bnWizard.getByRole('radio',{name:'ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি'}).check();
+  assert(await bnWizard.locator('input[value="airmail"]').isChecked());
+  await visible(bnWizard.getByRole('heading',{name:'ক্রয়ের তথ্য'}),'Bengali declaration fields');
+  assert.equal(await bnWizard.locator('input[type=file]').count(),0);
   await screenshot(desktop,'02-bengali-acquisition');
-  await wizard.getByRole('button',{name:'Close special registration'}).click();
+  await bnWizard.getByRole('button',{name:'Close special registration'}).click();
   await desktop.locator('.neir-language-select select').selectOption('en');
 
   // Direct profile Apply is a declaration preview, not a registry write.
@@ -244,7 +247,7 @@ try{
   ]) {
     await registrationCard.getByRole('button',{name:'Apply for Special Registration'}).click();
     await visible(wizard,'parallel declaration preview');
-    assert.equal(await wizard.locator('.neir-declaration-dialog').count(),1);
+    assert(await wizard.evaluate(el=>el.classList.contains('neir-declaration-dialog')));
     assert.equal(await wizard.locator('input[type=file]').count(),0);
     await wizard.locator('#neir-v7-imei').fill('23456789012346');
     await wizard.getByRole('radio',{name:method}).check();
