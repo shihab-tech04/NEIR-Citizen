@@ -92,7 +92,10 @@ try{
   assert.equal(await wizard.locator('.neir-v7-reason-card').count(),3);
   assert.equal((await wizard.locator('.neir-v7-reason-fieldset legend').innerText()).trim().replace(/\s*\*$/,''),'How did you get this device?');
   assert.deepEqual(await wizard.locator('input[name="application-reason"]').evaluateAll(nodes=>nodes.map(n=>[n.value,n.getAttribute('aria-label')])),[
-    ['airmail','Received by Post or Courier'],['gift','Received as a Gift'],['foreign-tour','Purchased During Overseas Travel']]);
+    ['airmail','Received by Post or Courier'],['gift','Received as a Gift from Family or Friends'],['foreign-tour','Purchased During Overseas Travel']]);
+  await desktop.evaluate(() => document.fonts.ready);
+  const labelLines = await wizard.locator('.neir-v7-reason-copy strong').evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight))));
+  assert.deepEqual(labelLines,[2,2,2],'desktop acquisition labels occupy two lines each');
   const segmentedImei = wizard.locator('#neir-v7-imei');
   const digitSlots = wizard.locator('.neir-ui-digit-slot');
   assert.equal(await digitSlots.count(),15,'IMEI exposes fifteen visual digit boxes');
@@ -101,9 +104,9 @@ try{
   await segmentedImei.pressSequentially('1234567890123');
   assert.equal(await segmentedImei.inputValue(),'1234567890123');
   assert.equal(await digitSlots.nth(12).innerText(),'3');
-  assert(await wizard.getByRole('radio',{name:'Received as a Gift'}).isDisabled(),'13 digits still invalid');
+  assert(await wizard.getByRole('radio',{name:'Received as a Gift from Family or Friends'}).isDisabled(),'13 digits still invalid');
   await segmentedImei.press('4');
-  assert(await wizard.getByRole('radio',{name:'Received as a Gift'}).isEnabled(),'14 digits still valid');
+  assert(await wizard.getByRole('radio',{name:'Received as a Gift from Family or Friends'}).isEnabled(),'14 digits still valid');
   await segmentedImei.press('5');
   assert.equal(await digitSlots.nth(14).innerText(),'5');
   await segmentedImei.press('Backspace');
@@ -221,7 +224,7 @@ try{
   await visible(wizard,'Bengali acquisition modal');
   assert.equal((await wizard.locator('.neir-v7-reason-fieldset legend').innerText()).trim().replace(/\s*\*$/,''),'ডিভাইসটি কীভাবে পেয়েছেন?');
   assert.deepEqual(await wizard.locator('input[name="application-reason"]').evaluateAll(nodes=>nodes.map(n=>[n.value,n.getAttribute('aria-label')])),[
-    ['airmail','ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি'],['gift','উপহার হিসেবে পেয়েছি'],['foreign-tour','বিদেশ ভ্রমণের সময় কিনেছি']]);
+    ['airmail','ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি'],['gift','পরিবার বা বন্ধুদের কাছ থেকে উপহার পেয়েছি'],['foreign-tour','বিদেশ ভ্রমণের সময় কিনেছি']]);
   await wizard.locator('#neir-v7-imei').fill('23456789012345');
   await wizard.getByRole('radio',{name:'ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি'}).check();
   assert(await wizard.locator('input[value="airmail"]').isChecked());

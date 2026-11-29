@@ -192,7 +192,7 @@ export const ProfileSpecialRegistrationModal: React.FC<Props> = ({ language = 'e
 
   const choices = [
     { value: 'airmail' as const, label: language === 'bn' ? 'ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি' : 'Received by Post or Courier', Icon: Package },
-    { value: 'gift' as const, label: language === 'bn' ? 'উপহার হিসেবে পেয়েছি' : 'Received as a Gift', Icon: Gift },
+    { value: 'gift' as const, label: language === 'bn' ? 'পরিবার বা বন্ধুদের কাছ থেকে উপহার পেয়েছি' : 'Received as a Gift from Family or Friends', Icon: Gift },
     { value: 'foreign-tour' as const, label: language === 'bn' ? 'বিদেশ ভ্রমণের সময় কিনেছি' : 'Purchased During Overseas Travel', Icon: Plane },
   ];
   return <div className="neir-v7-backdrop neir-modal-backdrop" onMouseDown={event => { if (event.currentTarget === event.target) onClose(); }}>

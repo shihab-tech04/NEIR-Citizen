@@ -415,7 +415,7 @@ try{
     await dlg.getByRole('button',{name:'Close special registration'}).click();
 
     await desktop.locator('.neir-profile-device-result').getByRole('button',{name:'Apply for Special Registration'}).click();
-    await dlg.getByRole('radio',{name:'Received as a Gift'}).check();
+    await dlg.getByRole('radio',{name:'Received as a Gift from Family or Friends'}).check();
     await expectVisible(dlg.locator('#neir-v7-arrival'),'Gift details immediately appear');
     assert.deepEqual((await dlg.locator('.neir-v7-upload-title').allTextContents()).map(x=>x.trim().replace(/\s+/g,' ')),
       ['Passport Info Page (Donor) *','Passport Arrival Date Seal (Donor) *','Device Box IMEI Number *','Gift Deed (Donor) *'],
@@ -539,7 +539,7 @@ try{
     assert.equal(await dialog.locator('.neir-v7-reason-card').count(),3,'same reason cards on mobile home');
     const columns=await dialog.locator('.neir-v7-reason-list').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
     assert.equal(columns,1,'320px uses stacked cards');
-    await dialog.getByRole('radio',{name:'Received as a Gift'}).check();
+    await dialog.getByRole('radio',{name:'Received as a Gift from Family or Friends'}).check();
     await expectVisible(dialog.locator('#neir-v7-arrival'),'mobile choice immediately reveals details');
     assert.equal(await dialog.getByRole('button',{name:'Continue'}).count(),0,'mobile has no intermediate Continue button');
     assert.equal(await dialog.locator('#neir-v7-imei').inputValue(),'99000100000001','selection retains IMEI on narrow mobile');
