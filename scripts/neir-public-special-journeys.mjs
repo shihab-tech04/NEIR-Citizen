@@ -269,6 +269,10 @@ try{
   const geometry=await mobile.evaluate(()=>({w:innerWidth,scroll:document.documentElement.scrollWidth}));
   assert(geometry.scroll<=geometry.w+4,'mobile overflow: '+JSON.stringify(geometry));
   await screenshot(mobile,'03-mobile-profile-and-quota');
+  // Reopen the mock registration quota only after the limit regression was verified.
+  records[1].status='Accepted';
+  await mobile.getByRole('button',{name:'Refresh status'}).click();
+  await visible(mobile.getByText('19/20 applications in use · 1 available'),'mock slot released');
   await mobileOverview.getByRole('button',{name:'Apply for Special Registration'}).click();
   const mobileWizard=mobile.getByRole('dialog',{name:'Special Registration',exact:true});
   await visible(mobileWizard,'segmented mobile IMEI modal');
