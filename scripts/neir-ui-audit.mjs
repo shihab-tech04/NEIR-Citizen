@@ -75,6 +75,8 @@ assert(!profile.includes('<table className="neir-special-table">'), 'Active appl
 const wizard = requireText('src/components/ProfileSpecialRegistrationModal.tsx', [
   '<UiInput', '<UiButton', 'const showDetails = canContinue',
   'Download sample', 'How did you get this device?',
+  'Received by Post or Courier', 'Received as a Gift', 'Purchased During Overseas Travel',
+  'ডিভাইসটি কীভাবে পেয়েছেন?', 'ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি', 'উপহার হিসেবে পেয়েছি', 'বিদেশ ভ্রমণের সময় কিনেছি',
 ]);
 assert(!wizard.includes('setStage('), 'Special Registration must not regain a Continue dependency');
 const airmailChecklist = wizard.match(/airmail: \[([\s\S]*?)\],/)?.[1] ?? '';
