@@ -4,7 +4,7 @@ import { ArrowLeft, Check, CheckCircle2, ChevronDown, Eye, FileText, Gift, Packa
 import './ProfileSpecialRegistrationModal.css';
 import { NeirDocumentDemo, downloadNeirDocumentSample } from './NeirDocumentDemo';
 import { submitNeirSpecialRegistration } from '../utils/neirSpecialRegistrationApi.ts';
-import { UiInput, UiButton } from '../ui/index.ts';
+import { UiInput, UiButton, UiDigitInput } from '../ui/index.ts';
 import type { Language } from '../types.ts';
 
 type Reason = '' | 'foreign-tour' | 'gift' | 'airmail';
@@ -55,7 +55,6 @@ export const ProfileSpecialRegistrationModal: React.FC<Props> = ({ language = 'e
   const bodyRef = useRef<HTMLDivElement>(null);
   const arrivalRef = useRef<HTMLInputElement>(null);
   const arrivalSectionRef = useRef<HTMLElement>(null);
-  const imeiRef = useRef<HTMLInputElement>(null);
   const demoDocRef = useRef(demoDoc);
   demoDocRef.current = demoDoc;
   const rootRef = useNeirDialogFocus<HTMLElement>({
@@ -220,9 +219,8 @@ export const ProfileSpecialRegistrationModal: React.FC<Props> = ({ language = 'e
             <h3 className="neir-v7-section-heading" id="neir-v7-imei-heading">Enter the IMEI number of the device you want to register</h3>
             <label className="neir-v7-field" htmlFor="neir-v7-imei">
               <span>IMEI Number <b aria-hidden="true">*</b></span>
-              <UiInput id="neir-v7-imei" ref={imeiRef} value={imei} maxLength={15} readOnly={imeiFromSearch}
-                onChange={event => {
-                  const nextImei = event.target.value.replace(/\D/g, '').slice(0,15);
+              <UiDigitInput id="neir-v7-imei" value={imei} length={15} readOnly={imeiFromSearch}
+                onValueChange={nextImei => {
                   setImei(nextImei);
                   setSubmitted(false);
                   if (!/^\d{14,15}$/.test(nextImei)) {
@@ -231,8 +229,7 @@ export const ProfileSpecialRegistrationModal: React.FC<Props> = ({ language = 'e
                     setFiles({}); setFileErrors({}); setFeedback('');
                   }
                 }}
-                inputMode="numeric" autoComplete="off" placeholder="Enter 14 or 15 IMEI digits."
-                aria-description={imeiFromSearch ? 'Auto-filled from the IMEI search. This number is read only.' : 'The IMEI number must contain 14 or 15 digits.'} required aria-invalid={!!imei && !validImei} />
+                description={imeiFromSearch ? 'Auto-filled from the IMEI search. This number is read only.' : 'The IMEI number must contain 14 or 15 digits.'} required invalid={!!imei && !validImei} />
             </label>
           </section>
           {showReason && <>
