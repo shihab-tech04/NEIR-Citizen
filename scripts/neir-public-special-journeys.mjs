@@ -305,8 +305,12 @@ try{
   await visible(mobileWizard,'segmented mobile IMEI modal');
   const mobileDigits=mobileWizard.locator('.neir-ui-digit-slot');
   assert.equal(await mobileDigits.count(),15);
+  // Measure the settled dialog, not fractional intermediate coordinates during its entrance animation.
+  await mobileWizard.evaluate(async el => {
+    await Promise.all(el.getAnimations({subtree:true}).filter(animation => Number.isFinite(animation.effect?.getComputedTiming().endTime)).map(animation => animation.finished.catch(() => {})));
+  });
   const digitGeometry=await mobileDigits.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,height:r.height}}));
-  assert(digitGeometry.every(r=>r.left>=0 && r.right<=321 && r.height>=44),'all digits fit the narrow mobile viewport');
+  assert(digitGeometry.every(r=>r.left>=0 && r.right<=321 && r.height>=44),'all digits fit the narrow mobile viewport: '+JSON.stringify(digitGeometry));
   assert.equal(new Set(digitGeometry.map(r=>Math.round(r.top))).size,2,'mobile digits use two rows');
   await mobileWizard.locator('#neir-v7-imei').fill('23456789012345');
   assert.equal(await mobileDigits.nth(13).innerText(),'5');
