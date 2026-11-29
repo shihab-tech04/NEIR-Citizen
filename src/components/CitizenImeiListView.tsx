@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, FileSearch2, Info, Mail, Phone, Search, Sh
 import type { Language, UserSession } from '../types.ts';
 import { SAMPLE_HANDSETS, type HandsetRecord } from '../utils/imei.ts';
 import { ProfileSpecialRegistrationModal } from './ProfileSpecialRegistrationModal.tsx';
+import { ProfileDeclarationRegistrationModal } from './ProfileDeclarationRegistrationModal.tsx';
 import { listCitizenSpecialRegistrations, lookupSpecialRegistrationEligibility, type SpecialApplication } from '../utils/neirSpecialRegistrationApi.ts';
 import { UiButton, UiInput, UiDataTable, UiStatusBadge, UiDialog } from '../ui/index.ts';
 import type { UiColumn } from '../ui/index.ts';
@@ -122,6 +123,7 @@ export const CitizenImeiListView: React.FC<Props> = ({
   const [profileDraft, setProfileDraft] = useState(session.name);
   const [profileError, setProfileError] = useState('');
   const [wizard, setWizard] = useState<{ source: 'home' | 'profile' | 'handoff'; imei: string; previousDevice?: Device } | null>(null);
+  const [declarationOpen, setDeclarationOpen] = useState(false);
   const [result, setResult] = useState('');
   const [specialApplications, setSpecialApplications] = useState<SpecialApplication[]>([]);
   const [applicationError, setApplicationError] = useState('');
@@ -326,7 +328,7 @@ export const CitizenImeiListView: React.FC<Props> = ({
                 {isBn ? ' / ২০টি আবেদন স্লট খালি' : ' of 20 application slots available'}
               </p>
               <UiButton variant="primary" type="button" className="neir-profile-apply"
-                onClick={() => startProfileRegistration('')} disabled={reachedLimit}>
+                onClick={() => setDeclarationOpen(true)} disabled={reachedLimit}>
                 {isBn ? 'বিশেষ নিবন্ধনের আবেদন' : 'Apply for Special Registration'}
               </UiButton>
             </div>
@@ -560,6 +562,7 @@ export const CitizenImeiListView: React.FC<Props> = ({
         </div>
       </div>
     </UiDialog>}
+    {!registrationOnly && declarationOpen && <ProfileDeclarationRegistrationModal language={language} onClose={()=>setDeclarationOpen(false)} />}
     {wizard && <ProfileSpecialRegistrationModal initialImei={wizard.imei} citizenMobile={session.mobile} language={language}
       onBack={wizard.source === 'handoff' ? () => {
         setWizard(null);

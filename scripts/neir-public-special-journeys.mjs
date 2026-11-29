@@ -225,19 +225,53 @@ try{
 
   await desktop.locator('.neir-language-select select').selectOption('bn');
   await registrationCard.getByRole('button',{name:'বিশেষ নিবন্ধনের আবেদন',exact:true}).click();
-  await visible(wizard,'Bengali acquisition modal');
-  assert.equal((await wizard.locator('.neir-v7-reason-fieldset legend').innerText()).trim().replace(/\s*\*$/,''),'ডিভাইসটি কীভাবে পেয়েছেন?');
-  assert.deepEqual(await wizard.locator('input[name="application-reason"]').evaluateAll(nodes=>nodes.map(n=>[n.value,n.getAttribute('aria-label')])),[
+  const bnWizard=desktop.getByRole('dialog',{name:'বিশেষ নিবন্ধন',exact:true});
+  await visible(bnWizard,'Bengali acquisition modal');
+  assert.equal((await bnWizard.locator('.neir-v7-reason-fieldset legend').innerText()).trim().replace(/\s*\*$/,''),'ডিভাইসটি কীভাবে পেয়েছেন?');
+  assert.deepEqual(await bnWizard.locator('input[name="application-reason"]').evaluateAll(nodes=>nodes.map(n=>[n.value,n.getAttribute('aria-label')])),[
     ['airmail','ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি'],['gift','পরিবার বা বন্ধুদের কাছ থেকে উপহার পেয়েছি'],['foreign-tour','বিদেশ ভ্রমণের সময় কিনেছি']]);
-  await wizard.locator('#neir-v7-imei').fill('23456789012345');
-  await wizard.getByRole('radio',{name:'ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি'}).check();
-  assert(await wizard.locator('input[value="airmail"]').isChecked());
+  await bnWizard.locator('#neir-v7-imei').fill('23456789012345');
+  await bnWizard.getByRole('radio',{name:'ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি'}).check();
+  assert(await bnWizard.locator('input[value="airmail"]').isChecked());
+  await visible(bnWizard.getByRole('heading',{name:'ক্রয়ের তথ্য'}),'Bengali declaration fields');
+  assert.equal(await bnWizard.locator('input[type=file]').count(),0);
   await screenshot(desktop,'02-bengali-acquisition');
-  await wizard.getByRole('button',{name:'Close special registration'}).click();
+  await bnWizard.getByRole('button',{name:'Close special registration'}).click();
   await desktop.locator('.neir-language-select select').selectOption('en');
 
+  // Direct profile Apply is a declaration preview, not a registry write.
+  for (const [method, fields] of [
+    ['Received by Post or Courier',{country:'IN',seller:'amazon',reference:'TEST-ORDER-123',date:'2026-10-09',customs:'unknown'}],
+    ['Received as a Gift from Family or Friends',{relationship:'friend',country:'BD',reference:'TEST-PASSPORT-123',date:'2026-10-09',purpose:'personal'}],
+    ['Purchased During Overseas Travel',{reference:'TEST-PASSPORT-456',country:'MY',date:'2026-10-09',port:'dhaka',customs:'exempt'}]
+  ]) {
+    await registrationCard.getByRole('button',{name:'Apply for Special Registration'}).click();
+    await visible(wizard,'parallel declaration preview');
+    assert(await wizard.evaluate(el=>el.classList.contains('neir-declaration-dialog')));
+    assert.equal(await wizard.locator('input[type=file]').count(),0);
+    await wizard.locator('#neir-v7-imei').fill('23456789012346');
+    await wizard.getByRole('radio',{name:method}).check();
+    assert.equal(await wizard.locator('[id^="neir-declaration-"]:is(input,select)').count(),5);
+    for(const [key,value] of Object.entries(fields)){
+      const control=wizard.locator('#neir-declaration-'+key);
+      if(await control.evaluate(e=>e.tagName==='SELECT'))await control.selectOption(value);else await control.fill(value);
+    }
+    assert(await wizard.getByRole('button',{name:'Review',exact:true}).isDisabled(),'declaration is mandatory');
+    await wizard.getByRole('checkbox').check();
+    await wizard.getByRole('button',{name:'Review',exact:true}).click();
+    await visible(wizard.getByRole('heading',{name:'Review your declaration'}),'review step');
+    await wizard.getByRole('button',{name:'Edit',exact:true}).click();
+    assert.equal(await wizard.locator('#neir-declaration-reference').inputValue(),fields.reference);
+    await screenshot(desktop,'declaration-'+method.split(' ')[0]+'-'+fields.reference);
+    await wizard.getByRole('button',{name:'Review',exact:true}).click();
+    await wizard.getByRole('button',{name:'Complete preview',exact:true}).click();
+    await visible(wizard.getByText('Declaration preview completed'),'preview completion');
+    assert.equal(records.length,1,'no synthetic preview submission in shared history');
+    await wizard.getByRole('button',{name:'Done',exact:true}).click();
+  }
   // Verify the new Gift rules and actual mock request payload without adding any production record.
-  await registrationCard.getByRole('button',{name:'Apply for Special Registration'}).click();
+  await desktop.locator('.neir-main-navigation').getByRole('button',{name:'Home',exact:true}).click();
+  await desktop.locator('.neir-special-registration-section').getByRole('button',{name:'Apply for Special Registration'}).click();
   await visible(wizard,'gift registration');
   await wizard.locator('#neir-v7-imei').fill('23456789012346');
   await wizard.getByRole('radio',{name:'Received as a Gift from Family or Friends'}).check();
@@ -256,6 +290,8 @@ try{
   assert.equal(records.length,2);
   assert.equal(records[1].reason,'gift');
   records.pop(); // Only remove the isolated mock record; preserve existing quota fixtures.
+  await desktop.getByRole('button',{name:'Citizen profile menu'}).click();
+  await desktop.getByRole('button',{name:'My Profile'}).click();
   records[0].status='Accepted';
   await desktop.getByRole('button',{name:'Refresh status'}).click();
   await visible(desktop.getByText('0/20 applications in use · 20 available'),'accepted frees slot');
