@@ -1,0 +1,15 @@
+/* Declaration-only additions; use the existing registration modal, controls and tokens. */
+.neir-declaration-note{margin:0 0 20px;color:#536779;font-size:14px;line-height:1.5;background:#edf9fb;border:1px solid #d6e7ea;border-radius:12px;padding:12px 16px}
+.neir-declaration-dialog .neir-v7-field select{min-height:60px;width:100%;min-width:0;border-radius:12px;padding:12px 18px;font-size:16px}
+.neir-declaration-check{display:flex;align-items:flex-start;gap:12px;line-height:1.6;font-size:14px;color:#31505d;cursor:pointer;padding:16px;border:1px solid #d6e0e4;border-radius:12px}
+.neir-declaration-check input{width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--neir-primary-900,#00838f)}
+.neir-declaration-check:has(input:focus-visible){outline:2px solid var(--neir-primary-900,#00838f);outline-offset:2px}
+.neir-declaration-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 20px}
+.neir-declaration-summary div{border:1px solid #d6e0e4;padding:12px;border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.neir-declaration-summary dt{font-size:14px;color:#536779;margin-bottom:4px}
+.neir-declaration-summary dd{margin:0;font-weight:500;color:#202c3c}
+.neir-declaration-complete{padding:32px 0;text-align:center;color:#00838f}
+.neir-declaration-complete svg{margin:auto}
+.neir-declaration-complete h3{font-size:20px;color:#202c3c;margin:16px 0 8px}
+.neir-declaration-complete p{color:#536779;font-size:14px}
+@media(max-width:767px){.neir-declaration-summary{grid-template-columns:1fr}.neir-declaration-dialog .neir-v7-field select{min-height:48px;padding:10px 12px}.neir-declaration-check{padding:12px}}

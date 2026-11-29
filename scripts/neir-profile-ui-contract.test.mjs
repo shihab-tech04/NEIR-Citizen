@@ -17,8 +17,8 @@ assert(wizard.includes("const imeiFromSearch = initialImei.trim().length > 0;") 
   'Only search-prefilled IMEIs are locked; new blank registrations remain editable');
 assert(wizardStyle.includes('.neir-v7-imei-section input[readonly]'),
   'A read-only IMEI must have a visible state within the approved modal design');
-assert(profile.includes("onClick={() => startProfileRegistration('')}"),
-  'Profile must offer the existing Special Registration wizard, respecting the 20-slot limit');
+assert(profile.includes("onClick={() => setDeclarationOpen(true)}") && profile.includes("!registrationOnly && declarationOpen && <ProfileDeclarationRegistrationModal"),
+  'Profile direct Apply opens the separate declaration preview; homepage and searched IMEI remain legacy');
 assert(profile.includes("disabled={reachedLimit}"),'Quota-aware profile action remains guarded');
 assert(profile.includes('className="neir-profile-overview"') &&
   profile.includes('className="neir-profile-registration-card"'),
