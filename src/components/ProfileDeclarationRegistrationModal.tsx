@@ -19,8 +19,6 @@ const fields: Record<Reason, Field[]> = {
       option('brand','Brand’s official website','ব্র্যান্ডের নিজস্ব ওয়েবসাইট'),option('other','Other online seller','অন্যান্য অনলাইন বিক্রেতা')]},
     {id:'reference',label:['Order or invoice number','অর্ডার বা ইনভয়েস নম্বর'],kind:'reference'},
     {id:'date',label:['Date received in Bangladesh','বাংলাদেশে প্রাপ্তির তারিখ'],kind:'date'},
-    {id:'customs',label:['Customs clearance status','শুল্ক ছাড়ের অবস্থা'],kind:'select',options:[
-      option('paid','Duty paid','শুল্ক পরিশোধিত'),option('exempt','Duty exempt','শুল্কমুক্ত'),option('unknown','Not sure','নিশ্চিত নই')]},
   ],
   gift: [
     {id:'relationship',label:['Relationship with the donor','উপহারদাতার সঙ্গে সম্পর্ক'],kind:'select',options:[
@@ -40,8 +38,6 @@ const fields: Record<Reason, Field[]> = {
       option('chattogram','Shah Amanat International Airport','শাহ আমানত আন্তর্জাতিক বিমানবন্দর'),
       option('sylhet','Osmani International Airport','ওসমানী আন্তর্জাতিক বিমানবন্দর'),
       option('land','Land port','স্থলবন্দর'),option('other','Other port','অন্যান্য বন্দর')]},
-    {id:'customs',label:['Customs clearance status','শুল্ক ছাড়ের অবস্থা'],kind:'select',options:[
-      option('paid','Duty paid','শুল্ক পরিশোধিত'),option('exempt','Duty exempt','শুল্কমুক্ত'),option('unknown','Not sure','নিশ্চিত নই')]},
   ],
 };
 const countries = 'AF AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW'.split(' ');
@@ -110,7 +106,7 @@ export function ProfileDeclarationRegistrationModal({language,onClose}:{language
             </fieldset>
             {validImei&&reason&&<div className="neir-v7-stage"><div className="neir-v7-divider"/>
               <section className="neir-v7-section"><h3 className="neir-v7-section-heading">{tr(reason==='airmail'?['Purchase information','ক্রয়ের তথ্য']:reason==='gift'?['Donor information','উপহারদাতার তথ্য']:['Travel information','ভ্রমণের তথ্য'])}</h3>
-                <div className="neir-v7-grid">{current.map((f,i)=><label key={f.id} className={'neir-v7-field'+(i===4?' neir-v7-span':'')} htmlFor={'neir-declaration-'+f.id}>
+                <div className="neir-v7-grid">{current.map((f,i)=><label key={f.id} className={'neir-v7-field'+(i===current.length-1&&current.length%2===1?' neir-v7-span':'')} htmlFor={'neir-declaration-'+f.id}>
                   <span>{tr(f.label)} <b aria-hidden="true">*</b></span>
                   {f.kind==='select'?<UiSelect id={'neir-declaration-'+f.id} value={values[f.id]||''} required onChange={e=>update(f.id,e.target.value)}>
                     <option value="">{tr(['Select an option','একটি বিকল্প নির্বাচন করুন'])}</option>
