@@ -10,8 +10,8 @@ import type { Language } from '../types.ts';
 type Reason = '' | 'foreign-tour' | 'gift' | 'airmail';
 type DocumentDefinition = { id: string; label: string; required: boolean; purpose: string };
 
-// Acquisition-specific checklist. Gift and foreign-tour now require only the
-// corresponding passport information and arrival-seal documents; existing files
+// Acquisition-specific checklist. Gift requires donor passport information;
+// the donor arrival seal is optional. Foreign tour retains both required documents. Existing files
 // on previously submitted applications are retained in SQL and private storage.
 const documentSets: Record<Exclude<Reason, ''>, DocumentDefinition[]> = {
   'foreign-tour': [
@@ -20,11 +20,11 @@ const documentSets: Record<Exclude<Reason, ''>, DocumentDefinition[]> = {
   ],
   gift: [
     { id: 'donorPassport', label: 'Passport Info Page (Donor)', required: true, purpose: 'Donor’s passport page with identity details.' },
-    { id: 'donorArrivalSeal', label: 'Passport Arrival Date Seal (Donor)', required: true, purpose: 'Donor’s passport page with arrival stamp.' },
+    { id: 'donorArrivalSeal', label: 'Passport Arrival Date Seal (Donor)', required: false, purpose: 'Donor’s passport page with arrival stamp.' },
   ],
   airmail: [
+    { id: 'commercialInvoice', label: 'Online Purchase Document', required: true, purpose: 'Online order or purchase invoice identifying the seller and handset.' },
     { id: 'courierBill', label: 'Courier Bill', required: false, purpose: 'Courier receipt with tracking and recipient details.' },
-    { id: 'commercialInvoice', label: 'Commercial Invoice', required: true, purpose: 'Invoice identifying the seller and handset.' },
   ],
 };
 const maxFileSize = 1024 * 1024;
@@ -95,7 +95,7 @@ export const ProfileSpecialRegistrationModal: React.FC<Props> = ({ language = 'e
   const showReason = true;
   const canContinue = validImei && !!reason;
   const showDetails = canContinue;
-  const reasonDocs: DocumentDefinition[] = reason ? documentSets[reason] : [];
+  const reasonDocs: DocumentDefinition[] = reason ? [...documentSets[reason]].sort((a, b) => Number(b.required) - Number(a.required)) : [];
   const validDocs = reasonDocs.every(doc => !fileErrors[doc.id] && (!doc.required || !!files[doc.id]));
   const enabled = showDetails && !!arrival && arrival <= localDate() &&
     (reason !== 'foreign-tour' || !!passport.trim()) && validDocs;

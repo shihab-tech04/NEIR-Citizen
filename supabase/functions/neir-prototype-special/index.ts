@@ -47,7 +47,7 @@ const adminRow=(r:any)=>({
 });
 
 const titles:Record<string,string>={
- commercialInvoice:'Commercial Invoice',courierBill:'Courier Bill',packingList:'Packing List',
+ commercialInvoice:'Online Purchase Document',courierBill:'Courier Bill',packingList:'Packing List',
  donorPassport:'Donor Passport',donorArrivalSeal:'Arrival Seal',imeiBox:'IMEI Box',
  giftDeed:'Gift Deed',passportInfo:'Passport Information',
  arrivalSeal:'Arrival Seal',travelDocument:'Travel Document'
@@ -165,7 +165,7 @@ Deno.serve(async(req:Request)=>{
       if(new Set(selected).size!==selected.length||
         selected.some((type:string)=>!allowedFiles[reason].includes(type))||
         (reason==='airmail'&&!selected.includes('commercialInvoice'))||
-        (reason==='gift'&&['donorPassport','donorArrivalSeal'].some(type=>!selected.includes(type)))||
+        (reason==='gift'&&!selected.includes('donorPassport'))||
         (reason==='foreign-tour'&&['passportInfo','arrivalSeal'].some(type=>!selected.includes(type))))
         return json({error:'Required uploaded documents are missing.'},400,origin);
       const requestId=crypto.randomUUID(),paths:string[]=[],manifest:any[]=[];

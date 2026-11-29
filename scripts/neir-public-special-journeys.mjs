@@ -27,8 +27,8 @@ const registerApi=async page=>{
     }else if(req.action==='submit'){
       assert.equal(req.mobile,mobileNumber,'submit links IMEI to the logged-in citizen');
       assert(Array.isArray(req.files)&&req.files.length===1,'citizen sends the uploaded document, not merely checklist titles');
-      assert.equal(req.files[0].type,'commercialInvoice');
-      assert.equal(req.files[0].name,'invoice.png');
+      assert.equal(req.files[0].type,req.reason==='gift'?'donorPassport':'commercialInvoice');
+      assert.equal(req.files[0].name,req.reason==='gift'?'donor-passport.png':'invoice.png');
       assert.equal(req.files[0].mime,'image/png');
       assert.equal(Buffer.from(req.files[0].data,'base64').length,req.files[0].size,'exact submitted file bytes are preserved');
       const active=records.filter(r=>r.status!=='Accepted'&&r.citizenMobile===req.mobile);
@@ -130,6 +130,10 @@ try{
   await wizard.locator('#neir-v7-imei').fill('23456789012345');
   await wizard.getByRole('radio',{name:'Received by Post or Courier'}).check();
   await wizard.locator('#neir-v7-arrival').fill('2026-10-09');
+  assert.deepEqual(await wizard.locator('input[type=file]').evaluateAll(nodes=>nodes.map(n=>[n.id,n.getAttribute('aria-required')])),[
+    ['neir-v7-file-commercialInvoice','true'],['neir-v7-file-courierBill','false']]);
+  await visible(wizard.getByText('Online Purchase Document',{exact:false}).first(),'mandatory online purchase label');
+  assert(await wizard.getByRole('button',{name:'Submit'}).isDisabled(),'online purchase document remains mandatory');
   const png=Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000b49444154789c636000020000050001a5f645400000000049454e44ae426082','hex');
   await wizard.locator('#neir-v7-file-commercialInvoice').setInputFiles({
     name:'invoice.png',mimeType:'image/png',buffer:png});
@@ -232,6 +236,26 @@ try{
   await wizard.getByRole('button',{name:'Close special registration'}).click();
   await desktop.locator('.neir-language-select select').selectOption('en');
 
+  // Verify the new Gift rules and actual mock request payload without adding any production record.
+  await registrationCard.getByRole('button',{name:'Apply for Special Registration'}).click();
+  await visible(wizard,'gift registration');
+  await wizard.locator('#neir-v7-imei').fill('23456789012346');
+  await wizard.getByRole('radio',{name:'Received as a Gift from Family or Friends'}).check();
+  await wizard.locator('#neir-v7-arrival').fill('2026-10-09');
+  assert.deepEqual(await wizard.locator('input[type=file]').evaluateAll(nodes=>nodes.map(n=>[n.id,n.getAttribute('aria-required')])),[
+    ['neir-v7-file-donorPassport','true'],['neir-v7-file-donorArrivalSeal','false']]);
+  await wizard.locator('#neir-v7-file-donorArrivalSeal').setInputFiles({name:'arrival.png',mimeType:'image/png',buffer:png});
+  assert(await wizard.getByRole('button',{name:'Submit'}).isDisabled(),'optional seal cannot replace donor passport');
+  await wizard.locator('#neir-v7-file-donorPassport').setInputFiles({name:'donor-passport.png',mimeType:'image/png',buffer:png});
+  assert(await wizard.getByRole('button',{name:'Submit'}).isEnabled(),'both attachments accepted');
+  await wizard.getByRole('button',{name:'Remove Passport Arrival Date Seal (Donor)'}).click();
+  assert(await wizard.getByRole('button',{name:'Submit'}).isEnabled(),'optional seal may be removed');
+  await screenshot(desktop,'02-gift-passport-only');
+  await wizard.getByRole('button',{name:'Submit'}).click();
+  await visible(desktop.getByRole('status').filter({hasText:'Special Registration submitted'}),'gift submitted without optional seal');
+  assert.equal(records.length,2);
+  assert.equal(records[1].reason,'gift');
+  records.pop(); // Only remove the isolated mock record; preserve existing quota fixtures.
   records[0].status='Accepted';
   await desktop.getByRole('button',{name:'Refresh status'}).click();
   await visible(desktop.getByText('0/20 applications in use · 20 available'),'accepted frees slot');
@@ -281,8 +305,12 @@ try{
   await visible(mobileWizard,'segmented mobile IMEI modal');
   const mobileDigits=mobileWizard.locator('.neir-ui-digit-slot');
   assert.equal(await mobileDigits.count(),15);
+  // Measure the settled dialog, not fractional intermediate coordinates during its entrance animation.
+  await mobileWizard.evaluate(async el => {
+    await Promise.all(el.getAnimations({subtree:true}).filter(animation => Number.isFinite(animation.effect?.getComputedTiming().endTime)).map(animation => animation.finished.catch(() => {})));
+  });
   const digitGeometry=await mobileDigits.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,height:r.height}}));
-  assert(digitGeometry.every(r=>r.left>=0 && r.right<=321 && r.height>=44),'all digits fit the narrow mobile viewport');
+  assert(digitGeometry.every(r=>r.left>=0 && r.right<=321 && r.height>=44),'all digits fit the narrow mobile viewport: '+JSON.stringify(digitGeometry));
   assert.equal(new Set(digitGeometry.map(r=>Math.round(r.top))).size,2,'mobile digits use two rows');
   await mobileWizard.locator('#neir-v7-imei').fill('23456789012345');
   assert.equal(await mobileDigits.nth(13).innerText(),'5');

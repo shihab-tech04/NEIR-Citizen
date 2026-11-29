@@ -280,10 +280,10 @@ try{
     assert.equal(await wizard.locator('.neir-v7-imei-section').count(),1,'IMEI remains mounted');
     await expectVisible(wizard.getByRole('button',{name:'Upload Documents'}),'document accordion from homepage');
     assert.equal(await wizard.locator('.neir-v7-upload-group').count(),3,'homepage Air Mail shows three documents');
-    await expectVisible(wizard.getByRole('button',{name:'View sample of Commercial Invoice'}),'homepage View sample action');
+    await expectVisible(wizard.getByRole('button',{name:'View sample of Online Purchase Document'}),'homepage View sample action');
     await wizard.evaluate(el=>el.setAttribute('data-swap-anchor','homepage'));
-    await wizard.getByRole('button',{name:'View sample of Commercial Invoice'}).click();
-    const homeSample=desktop.getByRole('dialog',{name:'Sample · Commercial Invoice'});
+    await wizard.getByRole('button',{name:'View sample of Online Purchase Document'}).click();
+    const homeSample=desktop.getByRole('dialog',{name:'Sample · Online Purchase Document'});
     await expectVisible(homeSample,'sample replaces the existing registration modal content');
     assert.equal(await homeSample.getAttribute('data-swap-anchor'),'homepage','the exact same dialog stays mounted');
     assert.equal(await desktop.getByRole('dialog').count(),1,'no nested popup or second modal');
@@ -297,7 +297,7 @@ try{
     ]);
     assert.match(download.suggestedFilename(),/^neir-sample-commercial-invoice\.html$/,'sample downloaded');
     await homeSample.getByRole('button',{name:'Back to registration'}).click();
-    await expectVisible(wizard.getByRole('button',{name:'View sample of Commercial Invoice'}),'Back restores original form');
+    await expectVisible(wizard.getByRole('button',{name:'View sample of Online Purchase Document'}),'Back restores original form');
     assert.equal(await wizard.locator('#neir-v7-imei').inputValue(),'99000100000001','IMEI preserved after sample swap');
     await wizard.getByRole('button',{name:'Close special registration'}).click();
     await guide.getByRole('button',{name:'Apply for Special Registration'}).click();
@@ -352,12 +352,12 @@ try{
     const docRows=dlg.locator('.neir-v7-upload-group');
     assert.equal(await docRows.count(),3,'Air Mail has no Applicant Tax Document row');
     const actual=(await dlg.locator('.neir-v7-upload-title').allTextContents()).map(x=>x.trim().replace(/\s+/g,' '));
-    assert.deepEqual(actual, ['Courier Bill','Commercial Invoice *'],'Air Mail invoice is the only required attachment');
+    assert.deepEqual(actual, ['Online Purchase Document *','Courier Bill'],'Air Mail invoice is the only required attachment');
     assert.equal(await dlg.getByText('Applicant Tax Document').count(),0,'Applicant Tax Document is removed');
     assert.equal(await dlg.locator('.neir-v7-required').count(),1,'one document required star');
     assert.equal(await dlg.locator('.neir-v7-optional').count(),0,'no optional labels beside names');
     assert.deepEqual(await dlg.locator('input[type=file]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-required'))),
-      ['false','false','true'],'only invoice is required by upload validation');
+      ['true','false'],'only purchase document is required by upload validation');
     assert.equal(await dlg.locator('.neir-v7-upload-desc').count(),3,'each document has a short description');
     assert((await dlg.locator('.neir-v7-upload-desc').allTextContents()).every(v=>v.length<=78),'document descriptions are brief');
     assert.equal(await dlg.locator('.neir-v7-doc-panel-hint').count(),1,'file limits are shown only once');
@@ -383,23 +383,23 @@ try{
     await dlg.locator('#neir-v7-arrival').fill('2026-10-20');
     const inputs=dlg.locator('input[type=file]');
     assert(await dlg.getByRole('button',{name:'Submit'}).isDisabled(),'invoice is still needed');
-    await inputs.first().setInputFiles({name:'oversized.png',mimeType:'image/png',buffer:Buffer.alloc(1048577)});
+    await dlg.locator('#neir-v7-file-courierBill').setInputFiles({name:'oversized.png',mimeType:'image/png',buffer:Buffer.alloc(1048577)});
     await expectVisible(dlg.getByRole('alert').filter({hasText:'at most 1 MB'}),'optional uploads still enforce file-size limits');
-    await inputs.first().setInputFiles([]); // Clear the rejected optional upload.
+    await dlg.locator('#neir-v7-file-courierBill').setInputFiles([]); // Clear the rejected optional upload.
     const file={name:'sample.png',mimeType:'image/png',buffer:Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000b49444154789c636000020000050001a5f645400000000049454e44ae426082','hex')};
-    await inputs.nth(2).setInputFiles(file);
-    const invoiceRow=dlg.getByRole('group',{name:'Attached Commercial Invoice'});
+    await dlg.locator('#neir-v7-file-commercialInvoice').setInputFiles(file);
+    const invoiceRow=dlg.getByRole('group',{name:'Attached Online Purchase Document'});
     await expectVisible(invoiceRow,'uploaded invoice appears as a separate document file row');
     assert.equal((await invoiceRow.locator('.neir-v7-uploaded-file-name').innerText()),'sample.png','file name remains visible');
     assert.equal(await dlg.locator('.neir-v7-upload-group.is-complete').count(),1,'uploaded document receives completion state');
     assert.equal(await dlg.locator('.neir-v7-upload-pick').count(),2,'uploaded invoice hides redundant Choose/Replace button');
     assert(await dlg.getByRole('button',{name:'Submit'}).isEnabled(),'arrival and invoice alone allow submission');
-    await dlg.getByRole('button',{name:'Remove Commercial Invoice'}).click();
+    await dlg.getByRole('button',{name:'Remove Online Purchase Document'}).click();
     assert(await dlg.getByRole('button',{name:'Submit'}).isDisabled(),'removing required invoice blocks submission');
     assert.equal(await dlg.locator('.neir-v7-upload-pick').count(),3,'removing a file restores Choose file');
-    await inputs.nth(2).setInputFiles(file);
+    await dlg.locator('#neir-v7-file-commercialInvoice').setInputFiles(file);
     assert(await dlg.getByRole('button',{name:'Submit'}).isEnabled(),'re-uploading the required invoice restores submission');
-    await inputs.first().setInputFiles(file);
+    await dlg.locator('#neir-v7-file-courierBill').setInputFiles(file);
     assert.equal(await dlg.locator('.neir-v7-upload-group.is-complete').count(),2,'optional and required attachments each show completion');
     await dlg.getByRole('button',{name:'Remove Courier Bill'}).click();
     assert(await dlg.getByRole('button',{name:'Submit'}).isEnabled(),'removing optional courier receipt does not disable Submit');
@@ -418,7 +418,7 @@ try{
     await dlg.getByRole('radio',{name:'Received as a Gift from Family or Friends'}).check();
     await expectVisible(dlg.locator('#neir-v7-arrival'),'Gift details immediately appear');
     assert.deepEqual((await dlg.locator('.neir-v7-upload-title').allTextContents()).map(x=>x.trim().replace(/\s+/g,' ')),
-      ['Passport Info Page (Donor) *','Passport Arrival Date Seal (Donor) *','Device Box IMEI Number *','Gift Deed (Donor) *'],
+      ['Passport Info Page (Donor) *','Passport Arrival Date Seal (Donor)'],
       'Gift checklist follows historical reference PDF');
     assert.equal(await dlg.locator('#neir-v7-passport').count(),0,'donor passport uploaded, no applicant passport field');
     await snap(desktop,'12-neir-document-rows-gift');
@@ -577,14 +577,14 @@ try{
     await expectVisible(profileModal.locator('#neir-v7-arrival'),'profile 320px choice reveals details');
     assert.equal(await profileModal.locator('#neir-v7-imei').inputValue(),'12004089900331','profile retains IMEI after selection');
     assert.equal(await profileModal.locator('.neir-v7-reason-card').count(),3,'profile 320px retains acquisition cards');
-    await expectVisible(profileModal.getByRole('button',{name:'View sample of Commercial Invoice'}),'mobile View sample action');
+    await expectVisible(profileModal.getByRole('button',{name:'View sample of Online Purchase Document'}),'mobile View sample action');
     assert.equal(await profileModal.locator('.neir-v7-upload-line').count(),3,'three responsive Air Mail rows');
     assert.equal(await profileModal.locator('.neir-v7-upload-pick').count(),3,'three mobile file pickers');
     const mobileActions=await profileModal.locator('.neir-v7-upload-actions').first().boundingBox();
     assert(mobileActions && mobileActions.x>=0 && mobileActions.x+mobileActions.width<=320.5,'document actions fit 320px');
-    await profileModal.getByRole('button',{name:'View sample of Commercial Invoice'}).click();
-    const mobileSample=mobile.getByRole('dialog',{name:'Sample · Commercial Invoice'});
-    await expectVisible(mobileSample.getByText('Example commercial invoice'),'mobile sample replaces form inside one modal');
+    await profileModal.getByRole('button',{name:'View sample of Online Purchase Document'}).click();
+    const mobileSample=mobile.getByRole('dialog',{name:'Sample · Online Purchase Document'});
+    await expectVisible(mobileSample.getByText('Example online purchase document'),'mobile sample replaces form inside one modal');
     assert.equal(await mobile.getByRole('dialog').count(),1,'no second mobile overlay');
     assert(await mobileSample.locator('.neir-v7-form').isHidden(),'form hidden while sample shown');
     const previewBounds=await mobileSample.boundingBox();
@@ -593,7 +593,7 @@ try{
     assert(overflow.scroll<=overflow.client+2,'sample fits 320px without horizontal overflow');
     await snap(mobile,'20a-view-sample-320');
     await mobileSample.getByRole('button',{name:'Back to registration'}).click();
-    await expectVisible(profileModal.getByRole('button',{name:'View sample of Commercial Invoice'}),'returns to original form');
+    await expectVisible(profileModal.getByRole('button',{name:'View sample of Online Purchase Document'}),'returns to original form');
     assert.equal(await profileModal.locator('#neir-v7-imei').inputValue(),'12004089900331','mobile IMEI remains intact');
     await snap(mobile,'20-v7-profile-modal-320');
     await profileModal.getByRole('button',{name:'Close special registration'}).click();
