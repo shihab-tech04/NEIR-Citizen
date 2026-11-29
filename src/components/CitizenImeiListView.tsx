@@ -560,7 +560,7 @@ export const CitizenImeiListView: React.FC<Props> = ({
         </div>
       </div>
     </UiDialog>}
-    {wizard && <ProfileSpecialRegistrationModal initialImei={wizard.imei} citizenMobile={session.mobile}
+    {wizard && <ProfileSpecialRegistrationModal initialImei={wizard.imei} citizenMobile={session.mobile} language={language}
       onBack={wizard.source === 'handoff' ? () => {
         setWizard(null);
         onRegistrationBack?.();

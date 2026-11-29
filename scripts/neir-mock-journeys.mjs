@@ -252,7 +252,7 @@ try{
     assert.deepEqual(await reasonInputs.evaluateAll(nodes=>nodes.map(input=>input.disabled)),[true,true,true],
       'all acquisition choices are initially disabled until a full IMEI is entered');
     await expectVisible(wizard.getByRole('heading',{name:'Enter the IMEI number of the device you want to register'}),'IMEI heading');
-    assert.equal((await wizard.locator('.neir-v7-reason-fieldset legend').innerText()).trim().replace(/\s*\*$/,''),'Select how you purchased or received the device');
+    assert.equal((await wizard.locator('.neir-v7-reason-fieldset legend').innerText()).trim().replace(/\s*\*$/,''),'How did you get this device?');
     await wizard.locator('#neir-v7-imei').fill('9900010000000');
     assert.deepEqual(await reasonInputs.evaluateAll(nodes=>nodes.map(input=>input.disabled)),[true,true,true],
       '13 IMEI digits keep all acquisition choices disabled');
@@ -264,7 +264,7 @@ try{
       '15 digits also immediately enable acquisition cards');
     await wizard.locator('#neir-v7-imei').fill('99000100000001');
     assert.equal(await wizard.locator('.neir-v7-reason-card').count(),3,'homepage retains the same three choices after IMEI entry');
-    await wizard.getByRole('radio',{name:'Bought/Brought from Air Mail'}).check();
+    await wizard.getByRole('radio',{name:'Received by Post or Courier'}).check();
     await expectVisible(wizard.locator('#neir-v7-arrival'),'selecting an acquisition option immediately reveals details');
     assert.equal(await wizard.getByRole('button',{name:'Continue'}).count(),0,'obsolete Continue action removed');
     await wizard.locator('#neir-v7-imei').fill('9900010000000');
@@ -273,10 +273,10 @@ try{
     assert.equal(await reasonInputs.locator(':checked').count(),0,'invalid IMEI clears old acquisition selection');
     assert.equal(await wizard.locator('#neir-v7-arrival').count(),0,'invalid IMEI hides selected details');
     await wizard.locator('#neir-v7-imei').fill('99000100000001');
-    await wizard.getByRole('radio',{name:'Bought/Brought from Air Mail'}).check();
+    await wizard.getByRole('radio',{name:'Received by Post or Courier'}).check();
     await expectVisible(wizard.locator('#neir-v7-arrival'),'choosing purchase method directly reveals arrival');
     assert.equal(await wizard.locator('#neir-v7-imei').inputValue(),'99000100000001','selection retains IMEI');
-    assert(await wizard.getByRole('radio',{name:'Bought/Brought from Air Mail'}).isChecked(),'choice persists when details appear');
+    assert(await wizard.getByRole('radio',{name:'Received by Post or Courier'}).isChecked(),'choice persists when details appear');
     assert.equal(await wizard.locator('.neir-v7-imei-section').count(),1,'IMEI remains mounted');
     await expectVisible(wizard.getByRole('button',{name:'Upload Documents'}),'document accordion from homepage');
     assert.equal(await wizard.locator('.neir-v7-upload-group').count(),3,'homepage Air Mail shows three documents');
@@ -335,7 +335,7 @@ try{
     assert.equal(layout.rows,1,'desktop cards on one row');
     assert(await dlg.getByRole('button',{name:'Submit'}).isDisabled(),'acquisition method required before submit');
     assert.equal(await dlg.locator('#neir-v7-arrival').count(),0,'details hidden before purchase method');
-    await dlg.getByRole('radio',{name:'Bought/Brought from Air Mail'}).check();
+    await dlg.getByRole('radio',{name:'Received by Post or Courier'}).check();
     await expectVisible(dlg.locator('#neir-v7-arrival'),'purchase selection reveals arrival immediately');
     assert.equal(await dlg.locator('#neir-v7-imei').inputValue(),'12004089900331','profile IMEI retained');
     assert.equal(await dlg.locator('.neir-v7-reason-fieldset').count(),1,'acquisition cards remain mounted');
@@ -415,7 +415,7 @@ try{
     await dlg.getByRole('button',{name:'Close special registration'}).click();
 
     await desktop.locator('.neir-profile-device-result').getByRole('button',{name:'Apply for Special Registration'}).click();
-    await dlg.getByRole('radio',{name:'Gift Deed from his relative/ Friends'}).check();
+    await dlg.getByRole('radio',{name:'Received as a Gift'}).check();
     await expectVisible(dlg.locator('#neir-v7-arrival'),'Gift details immediately appear');
     assert.deepEqual((await dlg.locator('.neir-v7-upload-title').allTextContents()).map(x=>x.trim().replace(/\s+/g,' ')),
       ['Passport Info Page (Donor) *','Passport Arrival Date Seal (Donor) *','Device Box IMEI Number *','Gift Deed (Donor) *'],
@@ -427,7 +427,7 @@ try{
     await expectVisible(giftSample.getByText('Example gift declaration'),'gift declaration sample');
     await expectVisible(giftSample.getByText('Donor signature:',{exact:false}),'sample signatures');
     await giftSample.getByRole('button',{name:'Back to registration'}).click();
-    await dlg.getByRole('radio',{name:'Purchased handset during his foreign tour'}).check();
+    await dlg.getByRole('radio',{name:'Purchased During Overseas Travel'}).check();
     await expectVisible(dlg.getByLabel('Passport number'),'passport input for foreign tour');
     assert.deepEqual((await dlg.locator('.neir-v7-upload-title').allTextContents()).map(x=>x.trim().replace(/\s+/g,' ')),
       ['Passport Info Page *','Passport Arrival Date Seal *','Device Box IMEI Number *','Ticket / Boarding Pass / Travel Document'],
@@ -539,7 +539,7 @@ try{
     assert.equal(await dialog.locator('.neir-v7-reason-card').count(),3,'same reason cards on mobile home');
     const columns=await dialog.locator('.neir-v7-reason-list').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
     assert.equal(columns,1,'320px uses stacked cards');
-    await dialog.getByRole('radio',{name:'Gift Deed from his relative/ Friends'}).check();
+    await dialog.getByRole('radio',{name:'Received as a Gift'}).check();
     await expectVisible(dialog.locator('#neir-v7-arrival'),'mobile choice immediately reveals details');
     assert.equal(await dialog.getByRole('button',{name:'Continue'}).count(),0,'mobile has no intermediate Continue button');
     assert.equal(await dialog.locator('#neir-v7-imei').inputValue(),'99000100000001','selection retains IMEI on narrow mobile');
@@ -573,7 +573,7 @@ try{
     assert.equal(await profileModal.locator('.neir-v7-reason-card').count(),3,'same three acquisition cards');
     const cards=await profileModal.locator('.neir-v7-reason-card').evaluateAll(nodes=>nodes.map(n=>({left:n.getBoundingClientRect().left,right:n.getBoundingClientRect().right})));
     assert(cards.every(x=>x.left>=-1 && x.right<=321),'cards fit 320px');
-    await profileModal.getByRole('radio',{name:'Bought/Brought from Air Mail'}).check();
+    await profileModal.getByRole('radio',{name:'Received by Post or Courier'}).check();
     await expectVisible(profileModal.locator('#neir-v7-arrival'),'profile 320px choice reveals details');
     assert.equal(await profileModal.locator('#neir-v7-imei').inputValue(),'12004089900331','profile retains IMEI after selection');
     assert.equal(await profileModal.locator('.neir-v7-reason-card').count(),3,'profile 320px retains acquisition cards');
