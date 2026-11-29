@@ -74,7 +74,7 @@ try {
   await intro.getByRole('button',{name:'Proceed to special registration'}).click();
   await visible(wizard,'Wizard from signed-in intro');
   await wizard.locator('#neir-v7-imei').fill('12345678901234');
-  await wizard.getByRole('radio',{name:'Bought/Brought from Air Mail'}).check();
+  await wizard.getByRole('radio',{name:'Received by Post or Courier'}).check();
   await visible(wizard.getByRole('button',{name:'View sample of Courier Bill'}),'Document sample entry');
   await wizard.getByRole('button',{name:'View sample of Courier Bill'}).click();
   await visible(page.getByRole('dialog',{name:'Sample · Courier Bill'}).getByRole('button',{name:'Back to registration'}),'Sample header Back');
