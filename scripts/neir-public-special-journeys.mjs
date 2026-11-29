@@ -241,9 +241,9 @@ try{
 
   // Direct profile Apply is a declaration preview, not a registry write.
   for (const [method, fields] of [
-    ['Received by Post or Courier',{country:'IN',seller:'amazon',reference:'TEST-ORDER-123',date:'2026-10-09',customs:'unknown'}],
+    ['Received by Post or Courier',{country:'IN',seller:'amazon',reference:'TEST-ORDER-123',date:'2026-10-09'}],
     ['Received as a Gift from Family or Friends',{relationship:'friend',country:'BD',reference:'TEST-PASSPORT-123',date:'2026-10-09',purpose:'personal'}],
-    ['Purchased During Overseas Travel',{reference:'TEST-PASSPORT-456',country:'MY',date:'2026-10-09',port:'dhaka',customs:'exempt'}]
+    ['Purchased During Overseas Travel',{reference:'TEST-PASSPORT-456',country:'MY',date:'2026-10-09',port:'dhaka'}]
   ]) {
     await registrationCard.getByRole('button',{name:'Apply for Special Registration'}).click();
     await visible(wizard,'parallel declaration preview');
@@ -251,7 +251,8 @@ try{
     assert.equal(await wizard.locator('input[type=file]').count(),0);
     await wizard.locator('#neir-v7-imei').fill('23456789012346');
     await wizard.getByRole('radio',{name:method}).check();
-    assert.equal(await wizard.locator('[id^="neir-declaration-"]:is(input,select)').count(),5);
+    assert.equal(await wizard.locator('[id^="neir-declaration-"]:is(input,select)').count(),Object.keys(fields).length);
+    assert.equal(await wizard.locator('#neir-declaration-customs').count(),0,'customs field is absent for every acquisition method');
     for(const [key,value] of Object.entries(fields)){
       const control=wizard.locator('#neir-declaration-'+key);
       if(await control.evaluate(e=>e.tagName==='SELECT'))await control.selectOption(value);else await control.fill(value);
@@ -260,6 +261,7 @@ try{
     await wizard.getByRole('checkbox').check();
     await wizard.getByRole('button',{name:'Review',exact:true}).click();
     await visible(wizard.getByRole('heading',{name:'Review your declaration'}),'review step');
+    assert.equal(await wizard.getByText('Customs clearance status',{exact:true}).count(),0,'customs field is absent from review');
     await wizard.getByRole('button',{name:'Edit',exact:true}).click();
     assert.equal(await wizard.locator('#neir-declaration-reference').inputValue(),fields.reference);
     await screenshot(desktop,'declaration-'+method.split(' ')[0]+'-'+fields.reference);
