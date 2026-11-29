@@ -74,7 +74,7 @@ const profile = requireText('src/components/CitizenImeiListView.tsx', [
 assert(!profile.includes('<table className="neir-special-table">'), 'Active application table must use UiDataTable');
 const wizard = requireText('src/components/ProfileSpecialRegistrationModal.tsx', [
   '<UiInput', '<UiButton', 'const showDetails = canContinue',
-  'Download sample', 'Select how you purchased or received the device',
+  'Download sample', 'How did you get this device?',
 ]);
 assert(!wizard.includes('setStage('), 'Special Registration must not regain a Continue dependency');
 const airmailChecklist = wizard.match(/airmail: \[([\s\S]*?)\],/)?.[1] ?? '';
