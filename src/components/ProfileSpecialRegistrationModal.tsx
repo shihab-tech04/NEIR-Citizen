@@ -191,9 +191,9 @@ export const ProfileSpecialRegistrationModal: React.FC<Props> = ({ initialImei =
   };
 
   const choices = [
-    { value: 'airmail' as const, label: 'Bought/Brought from Air Mail', Icon: Package },
-    { value: 'gift' as const, label: 'Gift Deed from his relative/ Friends', Icon: Gift },
-    { value: 'foreign-tour' as const, label: 'Purchased handset during his foreign tour', Icon: Plane },
+    { value: 'airmail' as const, label: 'Received by Post or Courier', Icon: Package },
+    { value: 'gift' as const, label: 'Received as a Gift', Icon: Gift },
+    { value: 'foreign-tour' as const, label: 'Purchased During Overseas Travel', Icon: Plane },
   ];
   return <div className="neir-v7-backdrop neir-modal-backdrop" onMouseDown={event => { if (event.currentTarget === event.target) onClose(); }}>
     <section className="neir-v7-dialog neir-modal-surface" role="dialog" aria-modal="true" aria-labelledby="neir-v7-title" ref={rootRef} tabIndex={-1}>
@@ -237,7 +237,7 @@ export const ProfileSpecialRegistrationModal: React.FC<Props> = ({ initialImei =
           {showReason && <>
             <div className="neir-v7-divider" aria-hidden="true" />
             <fieldset className="neir-v7-reason-fieldset" disabled={!validImei} aria-disabled={!validImei}>
-              <legend>Select how you purchased or received the device <b aria-hidden="true">*</b></legend>
+              <legend>How did you get this device? <b aria-hidden="true">*</b></legend>
               <div className="neir-v7-reason-list">
                 {choices.map(({ value, label, Icon }) => <label key={value}
                   className={'neir-v7-reason-card' + (!validImei ? ' is-disabled' : '') + (reason === value ? ' is-selected' : '')}>
