@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { UiInput } from './NeirUI.tsx';
 
 type Props = {
@@ -19,11 +19,21 @@ export function UiDigitInput({ id, value, onValueChange, readOnly = false, requi
   invalid, description, length = 15 }: Props) {
   const slots = useRef<HTMLSpanElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const pendingCaret = useRef<number | null>(null);
   const [focused, setFocused] = useState(false);
   const [selection, setSelection] = useState<[number, number]>([0, 0]);
   const syncSelection = (el: HTMLInputElement) => {
     setSelection([el.selectionStart ?? value.length, el.selectionEnd ?? value.length]);
   };
+  // Apply the caret during the controlled value's commit, before another key can run.
+  useLayoutEffect(() => {
+    const caret = pendingCaret.current;
+    pendingCaret.current = null;
+    if (caret !== null && input.current && document.activeElement === input.current) {
+      input.current.setSelectionRange(caret, caret);
+      setSelection([caret, caret]);
+    }
+  }, [value]);
   const [start, end] = selection;
   const active = Math.min(start, length - 1);
 
@@ -56,11 +66,13 @@ export function UiDigitInput({ id, value, onValueChange, readOnly = false, requi
         const inserted = digits.slice(0, Math.max(0, length - (value.length - (to - from))));
         const next = value.slice(0, from) + inserted + value.slice(to);
         const caret = from + inserted.length;
-        onValueChange(next);
+        if (next === value) {
+          el.setSelectionRange(caret, caret);
+        } else {
+          pendingCaret.current = caret;
+          onValueChange(next);
+        }
         setSelection([caret, caret]);
-        requestAnimationFrame(() => {
-          if (input.current === el && document.activeElement === el) el.setSelectionRange(caret, caret);
-        });
       }}
       onClick={event => {
         if (readOnly || !event.detail || !slots.current) return;
