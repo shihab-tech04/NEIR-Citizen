@@ -230,6 +230,7 @@ export const ProfileSpecialRegistrationModal: React.FC<Props> = ({ language = 'e
                   }
                 }}
                 description={imeiFromSearch ? 'Auto-filled from the IMEI search. This number is read only.' : 'The IMEI number must contain 14 or 15 digits.'} required invalid={!!imei && !validImei} />
+              {!imeiFromSearch && <span className="neir-v7-hint">{language === 'bn' ? '১৪ অথবা ১৫ সংখ্যার IMEI লিখুন।' : 'Enter 14 or 15 IMEI digits.'}</span>}
             </label>
           </section>
           {showReason && <>
