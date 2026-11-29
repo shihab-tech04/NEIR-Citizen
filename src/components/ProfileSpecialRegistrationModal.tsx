@@ -5,6 +5,7 @@ import './ProfileSpecialRegistrationModal.css';
 import { NeirDocumentDemo, downloadNeirDocumentSample } from './NeirDocumentDemo';
 import { submitNeirSpecialRegistration } from '../utils/neirSpecialRegistrationApi.ts';
 import { UiInput, UiButton } from '../ui/index.ts';
+import type { Language } from '../types.ts';
 
 type Reason = '' | 'foreign-tour' | 'gift' | 'airmail';
 type DocumentDefinition = { id: string; label: string; required: boolean; purpose: string };
@@ -33,8 +34,8 @@ const localDate = () => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 };
 
-type Props = { initialImei?: string; citizenMobile: string; onClose: () => void; onBack?: () => void; onComplete?: (message: string) => void };
-export const ProfileSpecialRegistrationModal: React.FC<Props> = ({ initialImei = '', citizenMobile, onClose, onBack, onComplete }) => {
+type Props = { language?: Language; initialImei?: string; citizenMobile: string; onClose: () => void; onBack?: () => void; onComplete?: (message: string) => void };
+export const ProfileSpecialRegistrationModal: React.FC<Props> = ({ language = 'en', initialImei = '', citizenMobile, onClose, onBack, onComplete }) => {
   // Only search-result handoffs lock the IMEI; a new blank application stays editable.
   const imeiFromSearch = initialImei.trim().length > 0;
   const [imei, setImei] = useState(initialImei);
@@ -191,9 +192,9 @@ export const ProfileSpecialRegistrationModal: React.FC<Props> = ({ initialImei =
   };
 
   const choices = [
-    { value: 'airmail' as const, label: 'Received by Post or Courier', Icon: Package },
-    { value: 'gift' as const, label: 'Received as a Gift', Icon: Gift },
-    { value: 'foreign-tour' as const, label: 'Purchased During Overseas Travel', Icon: Plane },
+    { value: 'airmail' as const, label: language === 'bn' ? 'ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি' : 'Received by Post or Courier', Icon: Package },
+    { value: 'gift' as const, label: language === 'bn' ? 'উপহার হিসেবে পেয়েছি' : 'Received as a Gift', Icon: Gift },
+    { value: 'foreign-tour' as const, label: language === 'bn' ? 'বিদেশ ভ্রমণের সময় কিনেছি' : 'Purchased During Overseas Travel', Icon: Plane },
   ];
   return <div className="neir-v7-backdrop neir-modal-backdrop" onMouseDown={event => { if (event.currentTarget === event.target) onClose(); }}>
     <section className="neir-v7-dialog neir-modal-surface" role="dialog" aria-modal="true" aria-labelledby="neir-v7-title" ref={rootRef} tabIndex={-1}>
@@ -237,7 +238,7 @@ export const ProfileSpecialRegistrationModal: React.FC<Props> = ({ initialImei =
           {showReason && <>
             <div className="neir-v7-divider" aria-hidden="true" />
             <fieldset className="neir-v7-reason-fieldset" disabled={!validImei} aria-disabled={!validImei}>
-              <legend>How did you get this device? <b aria-hidden="true">*</b></legend>
+              <legend>{language === 'bn' ? 'ডিভাইসটি কীভাবে পেয়েছেন?' : 'How did you get this device?'} <b aria-hidden="true">*</b></legend>
               <div className="neir-v7-reason-list">
                 {choices.map(({ value, label, Icon }) => <label key={value}
                   className={'neir-v7-reason-card' + (!validImei ? ' is-disabled' : '') + (reason === value ? ' is-selected' : '')}>
