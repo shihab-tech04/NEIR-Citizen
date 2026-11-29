@@ -90,8 +90,11 @@ try{
   assert(await wizard.locator('#neir-v7-imei').isEditable(),
     'A new registration with no searched IMEI must keep the manual IMEI field editable');
   assert.equal(await wizard.locator('.neir-v7-reason-card').count(),3);
+  assert.equal((await wizard.locator('.neir-v7-reason-fieldset legend').innerText()).trim().replace(/\s*\*$/,''),'How did you get this device?');
+  assert.deepEqual(await wizard.locator('input[name="application-reason"]').evaluateAll(nodes=>nodes.map(n=>[n.value,n.getAttribute('aria-label')])),[
+    ['airmail','Received by Post or Courier'],['gift','Received as a Gift'],['foreign-tour','Purchased During Overseas Travel']]);
   await wizard.locator('#neir-v7-imei').fill('23456789012345');
-  await wizard.getByRole('radio',{name:'Bought/Brought from Air Mail'}).check();
+  await wizard.getByRole('radio',{name:'Received by Post or Courier'}).check();
   await wizard.locator('#neir-v7-arrival').fill('2026-10-09');
   const png=Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000b49444154789c636000020000050001a5f645400000000049454e44ae426082','hex');
   await wizard.locator('#neir-v7-file-commercialInvoice').setInputFiles({
@@ -181,6 +184,19 @@ try{
   assert.equal(await appDialog.locator('.neir-profile-detail-grid').count(),1);
   await appDialog.getByRole('button',{name:'Close dialog'}).click();
   await screenshot(desktop,'02-profile-one-application');
+
+  await desktop.locator('.neir-language-select select').selectOption('bn');
+  await registrationCard.getByRole('button',{name:'বিশেষ নিবন্ধনের আবেদন',exact:true}).click();
+  await visible(wizard,'Bengali acquisition modal');
+  assert.equal((await wizard.locator('.neir-v7-reason-fieldset legend').innerText()).trim().replace(/\s*\*$/,''),'ডিভাইসটি কীভাবে পেয়েছেন?');
+  assert.deepEqual(await wizard.locator('input[name="application-reason"]').evaluateAll(nodes=>nodes.map(n=>[n.value,n.getAttribute('aria-label')])),[
+    ['airmail','ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি'],['gift','উপহার হিসেবে পেয়েছি'],['foreign-tour','বিদেশ ভ্রমণের সময় কিনেছি']]);
+  await wizard.locator('#neir-v7-imei').fill('23456789012345');
+  await wizard.getByRole('radio',{name:'ডাক বা কুরিয়ারের মাধ্যমে পেয়েছি'}).check();
+  assert(await wizard.locator('input[value="airmail"]').isChecked());
+  await screenshot(desktop,'02-bengali-acquisition');
+  await wizard.getByRole('button',{name:'Close special registration'}).click();
+  await desktop.locator('.neir-language-select select').selectOption('en');
 
   records[0].status='Accepted';
   await desktop.getByRole('button',{name:'Refresh status'}).click();
