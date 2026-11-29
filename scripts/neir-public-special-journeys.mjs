@@ -93,6 +93,37 @@ try{
   assert.equal((await wizard.locator('.neir-v7-reason-fieldset legend').innerText()).trim().replace(/\s*\*$/,''),'How did you get this device?');
   assert.deepEqual(await wizard.locator('input[name="application-reason"]').evaluateAll(nodes=>nodes.map(n=>[n.value,n.getAttribute('aria-label')])),[
     ['airmail','Received by Post or Courier'],['gift','Received as a Gift'],['foreign-tour','Purchased During Overseas Travel']]);
+  const segmentedImei = wizard.locator('#neir-v7-imei');
+  const digitSlots = wizard.locator('.neir-ui-digit-slot');
+  assert.equal(await digitSlots.count(),15,'IMEI exposes fifteen visual digit boxes');
+  assert.equal(await wizard.locator('.neir-ui-digit-native').count(),1,'single accessible input, not fifteen tab stops');
+  assert.equal(await segmentedImei.getAttribute('inputmode'),'numeric');
+  await segmentedImei.pressSequentially('1234567890123');
+  assert.equal(await segmentedImei.inputValue(),'1234567890123');
+  assert.equal(await digitSlots.nth(12).innerText(),'3');
+  assert(await wizard.getByRole('radio',{name:'Received as a Gift'}).isDisabled(),'13 digits still invalid');
+  await segmentedImei.press('4');
+  assert(await wizard.getByRole('radio',{name:'Received as a Gift'}).isEnabled(),'14 digits still valid');
+  await segmentedImei.press('5');
+  assert.equal(await digitSlots.nth(14).innerText(),'5');
+  await segmentedImei.press('Backspace');
+  assert.equal(await segmentedImei.inputValue(),'12345678901234');
+  await segmentedImei.press('ControlOrMeta+A');
+  await segmentedImei.evaluate(el => {
+    const data = new DataTransfer(); data.setData('text/plain','23456-78901 2345');
+    el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+  });
+  assert.equal(await segmentedImei.inputValue(),'23456789012345','formatted paste preserves all digits');
+  await segmentedImei.press('Home');
+  await segmentedImei.press('Shift+ArrowRight');
+  await segmentedImei.press('9');
+  assert.equal(await segmentedImei.inputValue(),'93456789012345','keyboard can edit an individual digit');
+  const thirdBox = await digitSlots.nth(2).boundingBox();
+  assert(thirdBox);
+  await desktop.mouse.click(thirdBox.x+thirdBox.width/2,thirdBox.y+thirdBox.height/2);
+  await segmentedImei.press('8');
+  assert.equal(await segmentedImei.inputValue(),'93856789012345','clicking a digit selects it for replacement');
+  await screenshot(desktop,'02-segmented-imei');
   await wizard.locator('#neir-v7-imei').fill('23456789012345');
   await wizard.getByRole('radio',{name:'Received by Post or Courier'}).check();
   await wizard.locator('#neir-v7-arrival').fill('2026-10-09');
@@ -238,6 +269,22 @@ try{
   const geometry=await mobile.evaluate(()=>({w:innerWidth,scroll:document.documentElement.scrollWidth}));
   assert(geometry.scroll<=geometry.w+4,'mobile overflow: '+JSON.stringify(geometry));
   await screenshot(mobile,'03-mobile-profile-and-quota');
+  // Reopen the mock registration quota only after the limit regression was verified.
+  records[1].status='Accepted';
+  await mobile.getByRole('button',{name:'Refresh status'}).click();
+  await visible(mobile.getByText('19/20 applications in use · 1 available'),'mock slot released');
+  await mobileOverview.getByRole('button',{name:'Apply for Special Registration'}).click();
+  const mobileWizard=mobile.getByRole('dialog',{name:'Special Registration',exact:true});
+  await visible(mobileWizard,'segmented mobile IMEI modal');
+  const mobileDigits=mobileWizard.locator('.neir-ui-digit-slot');
+  assert.equal(await mobileDigits.count(),15);
+  const digitGeometry=await mobileDigits.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,height:r.height}}));
+  assert(digitGeometry.every(r=>r.left>=0 && r.right<=321 && r.height>=44),'all digits fit the narrow mobile viewport');
+  assert.equal(new Set(digitGeometry.map(r=>Math.round(r.top))).size,2,'mobile digits use two rows');
+  await mobileWizard.locator('#neir-v7-imei').fill('23456789012345');
+  assert.equal(await mobileDigits.nth(13).innerText(),'5');
+  await screenshot(mobile,'04-mobile-segmented-imei');
+  await mobileWizard.getByRole('button',{name:'Close special registration'}).click();
   console.log('PASS approved guest intro → login → success → registration, signed-out desktop/mobile, SQL-synced citizen submissions/list, 20 slot cap, accepted release, logout');
 }finally{
   await browser.close();

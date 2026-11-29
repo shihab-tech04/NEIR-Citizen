@@ -414,3 +414,16 @@ body{font-family:var(--neir-ui-font);font-size:var(--neir-type-body);line-height
 @media(prefers-reduced-motion:reduce){
   .neir-skip-link{scroll-behavior:auto;transition:none}
 }
+
+/* Segmented identifier field: one native input, decorative digits, one tab stop. */
+.neir-ui-digit-input{display:block;position:relative;min-width:0;width:100%;cursor:text}
+.neir-ui-digit-slots{display:grid;grid-template-columns:repeat(var(--neir-digit-count,15),minmax(0,1fr));gap:5px;max-width:100%}
+.neir-ui-digit-slot{display:grid;place-items:center;min-width:0;min-height:48px;border:1px solid var(--neir-ui-stroke);border-radius:6px;background:var(--neir-ui-surface);color:var(--neir-ui-text);font:400 16px/1.5 var(--neir-ui-font);font-variant-numeric:tabular-nums}
+.neir-ui-digit-input>input.neir-ui-control.neir-ui-digit-native{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:text}
+.neir-ui-digit-input.is-invalid .neir-ui-digit-slot{border-color:var(--neir-ui-danger)}
+.neir-ui-digit-input.is-readonly .neir-ui-digit-slot{background:#f4f7f9;color:#243442}
+.neir-ui-digit-input.is-readonly>input.neir-ui-digit-native{cursor:default}
+.neir-ui-digit-slot.is-active{outline:2px solid var(--neir-ui-focus);outline-offset:-1px}
+.neir-ui-digit-slot.is-selected{background:#e1f7fa}
+@media(max-width:560px){.neir-ui-digit-slots{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.neir-ui-digit-slot{min-height:44px}}
+@media(forced-colors:active){.neir-ui-digit-slot.is-active{outline:2px solid Highlight}.neir-ui-digit-slot.is-selected{background:Highlight;color:HighlightText}}
