@@ -29,7 +29,7 @@ const contrast=(a,b)=>{
 };
 
 try{
-  for(const width of [320,360,390,768,1024,1440,1918]){
+  for(const width of [320,360,390,768,1024,1440,1500,1918,1920,2048]){
     const page=await browser.newPage({viewport:{width,height:900}});
     await page.goto(root,{waitUntil:'networkidle'});
     assert.equal(await page.locator('html').getAttribute('lang'),'en');
@@ -44,23 +44,21 @@ try{
       const hero=await page.locator('.neir-source-hero-inner').evaluate(el=>{
         const box=el.getBoundingClientRect();
         const copy=el.querySelector('.neir-source-hero-copy').getBoundingClientRect();
+        const card=el.querySelector('.neir-source-verification-card').getBoundingClientRect();
         const media=el.querySelector('.neir-source-hero-media').getBoundingClientRect();
         const section=el.closest('.neir-source-hero').getBoundingClientRect();
-        const viewport=window.innerWidth;
-        return {width:box.width,center:box.left+box.width/2,
-          sectionCenter:section.left+section.width/2,
+        return {width:box.width,center:box.left+box.width/2,sectionCenter:section.left+section.width/2,
           gap:media.left-copy.right,copyWidth:copy.width,mediaWidth:media.width,
-          expectedWidth:Math.min(1500,Math.max(1200,viewport*0.74)),
-          expectedGap:Math.min(60,Math.max(44,viewport*0.03)),
-          expectedOffset:viewport*0.015};
+          cardWidth:card.width,cardInset:card.left-box.left,visualGap:media.left-card.right,
+          maxWidth:getComputedStyle(el).maxWidth,overflow:document.documentElement.scrollWidth-innerWidth};
       });
-      assert(Math.abs(hero.width-hero.expectedWidth)<=2,
-        'Desktop hero must follow the official reference responsive width: '+JSON.stringify(hero));
-      assert(Math.abs(hero.center-hero.sectionCenter-hero.expectedOffset)<=2,
-        'Desktop hero must align with the approved reference offset: '+JSON.stringify(hero));
-      assert(Math.abs(hero.gap-hero.expectedGap)<=2 &&
-        Math.abs(hero.copyWidth-hero.mediaWidth)<=2,
-        'Desktop hero columns must retain equal width and reference gap: '+JSON.stringify(hero));
+      assert(hero.maxWidth==='1300px' && Math.abs(hero.width-1300)<=2,
+        'Desktop hero must use original 1300px container at every wide breakpoint: '+JSON.stringify(hero));
+      assert(Math.abs(hero.center-hero.sectionCenter)<=2,
+        'Original outer container is centered, without viewport transform: '+JSON.stringify(hero));
+      assert(Math.abs(hero.gap-48)<=2 && Math.abs(hero.copyWidth-642)<=2 && Math.abs(hero.mediaWidth-642)<=2 &&
+        Math.abs(hero.cardWidth-626)<=2 && Math.abs(hero.cardInset-16)<=2 && Math.abs(hero.visualGap-56)<=2 &&
+        hero.overflow<=4,'Original padded column geometry must remain intact: '+JSON.stringify(hero));
     }
     if(width<=1000){
       const menu=page.getByRole('button',{name:'Navigation menu'});
